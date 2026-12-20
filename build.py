@@ -72,6 +72,7 @@ MENU_COVERS = {'/project_type/תוכן-וקריאייטיב/': '/assets/menu-con
 # Categories with no suitable photo yet: shown as designed typographic cards
 NO_IMAGE = {'/project_type/מיתוג-חלל-פנים-חוץ/': 'SPACE BRANDING'}
 CATEGORY_COVERS = {
+    '/project_type/מיתוג-חלל-פנים-חוץ/': 'https://www.by-p.com/wp-content/uploads/2024/02/20231129_162303-scaled.jpg',
     '/project_type/ביתנים-וחללים-מסחריים/': '/assets/פופ-אפ-פקטורי-54.webp',
     '/project_type/הפקות/': 'https://www.by-p.com/wp-content/uploads/2023/12/Tomer-Foltyn-2022_11_29-Mobileye-IPO-0482-scaled.jpg',
     '/project_type/כנסים-ממשלתיים/': '/assets/hybrid-conference-production.webp',
@@ -408,7 +409,7 @@ def shell(path,title,desc,body,schema=(),lang='he',seo_title='', index=True, soc
         destination.write_text(html_text.replace('←','→').replace(f'href="{href(form_link())}"', f'href="{en_form_link()}"'))
 
 FOOTER_COLUMNS = [
-    ('כללי', [('בלוג','/category/בלוג/'),('אודות','/אודות/'),('יצירת קשר','/יצירת-קשר/'),('הפקות וידאו','/הפקות-וידאו/'),('סרטוני אנימציה לעסקים','/סרטוני-אנימציה-לעסקים/'),('הפקת אירועים לחברות הייטק','/הפקת-אירועים-לחברות-הייטק/'),('טיולי תמריץ ואינסנטיב בארץ ובחו״ל','/טיולי-תמריץ-ואינסנטיב-בארץ-ובחול/'),('הצהרת נגישות','/הצהרת-נגישות/'),('תנאי שימוש','/תנאי-שימוש/'),('מדיניות פרטיות','/privacy-policy/'),('דרושים','/jobs/')]),
+    ('כללי', [('בלוג','/category/בלוג/'),('אודות','/אודות/'),('יצירת קשר','/יצירת-קשר/'),('הפקות וידאו','/הפקות-וידאו/'),('סרטוני אנימציה לעסקים','/סרטוני-אנימציה-לעסקים/'),('הפקת אירועים לחברות הייטק','/הפקת-אירועים-לחברות-הייטק/'),('טיולי תמריץ ואינסנטיב בארץ ובחו״ל','/טיולי-תמריץ-ואינסנטיב-בארץ-ובחול/'),('דרושים','/jobs/')]),
     ('ביתנים וחללים מסחריים', [('עיצוב חללים מסחריים, חנויות ופופ-אפים','/project_type/חללים-מסחריים-חנויות-ופופ-אפים/'),('מתקני תצוגה לתערוכות','/project_type/מתקני-תצוגה/'),('עיצוב ביתנים לתערוכות','/project_type/ביתנים-ותערוכות/'),('ביתני לד','/project_type/ביתני-לד/'),('ביתני טראס','/project_type/ביתני-טראס/'),('ביתני לייטבוקס','/project_type/ביתני-לייטבוקס/'),('ביתני בינוי','/project_type/ביתני-בינוי/'),('לוגיסטיקה והפקה טכנית','/project_type/לוגיסטיקה-והפקה-טכנית/')]),
     ('הפקות', [('אירועי השקה','/project_type/אירועי-השקה/'),('כנסים וירטואליים ואירועים משודרים','/project_type/אירועים-משודרים/'),('הפקת אירועי חברה, אירועים עסקיים','/project_type/אירועי-חברה/'),('כנסים מקצועיים וממשלתיים','/project_type/כנסים-ממשלתיים/'),('הפקת כנסים רפואיים','/project_type/הפקת-כנסים-רפואיים/'),('נופש חברה','/project_type/נופש-בארץ-ובחו״ל/')]),
     ('תוכן וקריאייטיב', [('הפקות וידאו 3D','/project_type/הפקות-וידאו-3d/'),('מופעים ואירועי קונספט','/project_type/מופעים-ואירועי-קונספט/'),('מיצגי במה ומולטימדיה','/project_type/מיצגי-במה-ומולטימדיה/'),('סרטוני תדמית','/project_type/סרטוני-תדמית-ומוצר/'),('סרטוני מוצר','/project_type/הפקת-סרטוני-מוצר/'),('פרסומות וקליפים','/project_type/פרסומות-וקליפים/'),('תוכן וטכנולוגיה','/project_type/תוכן-וטכנולוגיה/')]),
@@ -667,7 +668,7 @@ PC_EN = {'אירועי חברה':'CORPORATE EVENTS','אירועי השקה':'LAU
 PBAND_LINK = {'productions': 'לתחום ההפקות', 'content': 'לתחום התוכן והקריאייטיב', 'exhibitions': 'לתחום התערוכות ומרכזי המבקרים'}
 
 
-def pillar_band(anchor, english, title, desc, parent, items, tone, cols, feature=False):
+def pillar_band(anchor, english, title, desc, parent, items, tone, cols, feature=False, rail=False):
     cards = []
     for index, (label, slug) in enumerate(items):
         path = category_path(slug)
@@ -683,10 +684,13 @@ def pillar_band(anchor, english, title, desc, parent, items, tone, cols, feature
         media = image(pic, label, not lead) if pic else f'<span class="pc-type" aria-hidden="true"><span lang="en" dir="ltr">{NO_IMAGE.get(path, "B.Y GROUP")}</span></span>'
         cards.append(f'<a class="pc{" pc-feature" if lead else ""}{"" if pic else " pc-noimg"}" href="{href(path)}"><span class="pc-media">{media}</span>'
                      f'<span class="pc-body">' + (f'<span class="pc-en" lang="en" dir="ltr">{PC_EN[label]}</span>' if label in PC_EN else '') + f'<h3>{e(label)}</h3>{count}{extra}<span class="pc-arrow" aria-hidden="true">←</span></span></a>')
-    return (f'<section class="pband {tone}" id="{anchor}" aria-labelledby="{anchor}-t"><div class="wrap">'
+    return (f'<section class="pband {tone}{" pband-rail" if rail else ""}" id="{anchor}" aria-labelledby="{anchor}-t"' + (' data-rail' if rail else '') + '><div class="wrap">'
             f'<header class="pband-head"><div><span class="pband-en" lang="en" dir="ltr">{english}</span>'
             f'<h2 id="{anchor}-t">{e(title)}</h2></div><div class="pband-side"><p>{e(desc)}</p>{link(PBAND_LINK.get(anchor, "לכל " + title), category_path(parent), "textlink")}</div></header>'
-            f'<div class="pgrid cols-{cols}">{"".join(cards)}</div></div></section>')
+            + (f'<div class="pgrid cols-{cols}">{"".join(cards)}</div></div></section>' if not rail else
+               f'<div class="pgrid pgrid-rail" data-rail-scroll tabindex="0" aria-label="{e(title)}">{"".join(cards)}</div>'
+               '<div class="pband-railfoot"><div data-rail-controls hidden class="rail-controls"><button type="button" data-scroll="back" aria-label="הקודם"><span aria-hidden="true">›</span></button>'
+               '<button type="button" data-scroll="forward" aria-label="הבא"><span aria-hidden="true">‹</span></button></div></div></div></section>'))
 
 
 GOOGLE_G = '<svg viewBox="0 0 48 48" width="{s}" height="{s}" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>'
@@ -761,7 +765,7 @@ def write_home():
     productions=pillar_band('productions','PRODUCTIONS','הפקות','אירועי חברה, השקות, כנסים ונופשי עובדים. צוות ההפקה מפתח את הקונספט, בונה את התוכנית ומלווה את האירוע עד הביצוע בשטח.','הפקות',
         [('אירועי חברה','אירועי-חברה'),('אירועי השקה','אירועי-השקה'),('כנסים וירטואליים ואירועים משודרים','אירועים-משודרים'),('כנסים מקצועיים וממשלתיים','כנסים-ממשלתיים'),('כנסים רפואיים','הפקת-כנסים-רפואיים'),('נופש בארץ ובחו״ל','נופש-בארץ-ובחו״ל')],'light',3)
     content=pillar_band('content','CONTENT','תוכן וקריאייטיב','סרטוני תדמית ומוצר, סרטוני AI ותוכן לבמה. הסטודיו מרכז את התסריט, הצילום, האנימציה והעריכה.','תוכן-וקריאייטיב',
-        [('הפקות וידאו 3D','הפקות-וידאו-3d'),('מופעים ואירועי קונספט','מופעים-ואירועי-קונספט'),('מיצגי במה ומולטימדיה','מיצגי-במה-ומולטימדיה'),('סרטוני תדמית','סרטוני-תדמית-ומוצר'),('סרטוני מוצר','הפקת-סרטוני-מוצר'),('סרטוני Ai לחברות','ai-video'),('סרטונים לאירוע חברה','סרטונים-לאירוע-חברה'),('פרסומות וקליפים','פרסומות-וקליפים'),('תוכן וטכנולוגיה','תוכן-וטכנולוגיה')],'dark',3)
+        [('הפקות וידאו 3D','הפקות-וידאו-3d'),('מופעים ואירועי קונספט','מופעים-ואירועי-קונספט'),('מיצגי במה ומולטימדיה','מיצגי-במה-ומולטימדיה'),('סרטוני תדמית','סרטוני-תדמית-ומוצר'),('סרטוני מוצר','הפקת-סרטוני-מוצר'),('סרטוני Ai לחברות','ai-video'),('סרטונים לאירוע חברה','סרטונים-לאירוע-חברה'),('פרסומות וקליפים','פרסומות-וקליפים'),('תוכן וטכנולוגיה','תוכן-וטכנולוגיה')],'dark',3,rail=True)
     exhibitions=pillar_band('exhibitions','EXHIBITIONS','תערוכות ומרכזי מבקרים','עיצוב והקמת ביתנים, מתקני תצוגה וחללי מותג בארץ ובחו״ל. מהבריף וההדמיה ועד להתקנה.','ביתנים-ותערוכות',
         [('ביתנים לתערוכות','ביתנים-ותערוכות'),('חדש! Smart LED','/smart-led/'),('עיצוב חללים מסחריים, חנויות ופופ-אפים','חללים-מסחריים-חנויות-ופופ-אפים'),('מתקני תצוגה','מתקני-תצוגה'),('מיתוג חלל פנים/חוץ','מיתוג-חלל-פנים-חוץ'),('לוגיסטיקה והפקה טכנית','לוגיסטיקה-והפקה-טכנית')],'light',3,feature=True)
     about=f'''<section class="home-about"><div class="wrap"><div><span class="pband-en" lang="en" dir="ltr">ABOUT B.Y</span><h2>נעים להכיר,<br>אנחנו B.Y</h2><p>מאז 1998 אנחנו מפיקים אירועים וכנסים, יוצרים תוכן ווידאו ומעצבים ביתנים וחללים לחברות ולארגונים. צוותי ההפקה, הקריאייטיב והסטודיו עובדים יחד כדי לפתח רעיון שמתאים למותג ולהוציא אותו לפועל.</p>{link('עוד על B.Y',ABOUT,'textlink')}</div>{image('https://www.by-p.com/wp-content/uploads/2025/09/תמונת-רקע-scaled.jpg','B.Y Group – הפקות ותוכן')}</div></section>'''
@@ -778,9 +782,9 @@ def write_home():
     ig_icon=next(d for n,u,d in SOCIAL if n=='Instagram')
     instagram=f'''<section class="ig-band ig2" id="instagram" aria-labelledby="ig-t" data-rail><div class="wrap">
 <div class="ig2-head"><div class="ig2-side"><a class="ig2-badge" href="https://www.instagram.com/by_group/" rel="noopener" target="_blank"><span class="ig2-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="{ig_icon}"/></svg></span><span><strong lang="en" dir="ltr">@by_group</strong><small>Instagram</small></span></a>
-<p>רגעים מההפקות, מאחורי הקלעים ומהשטח. כל פרויקט, כפי שהוא נראה ביום עצמו.</p>
+<p>מאחורי הקלעים של ההפקות שלנו. כל פרויקט, כפי שהוא נראה ביום עצמו.</p>
 <div class="ig2-actions"><a class="button ig2-follow" href="https://www.instagram.com/by_group/" rel="noopener" target="_blank">עקבו אחרינו</a><div data-rail-controls hidden class="rail-controls"><button type="button" data-scroll="back" aria-label="הקודם"><span aria-hidden="true">→</span></button><button type="button" data-scroll="forward" aria-label="הבא"><span aria-hidden="true">←</span></button></div></div></div>
-<a class="ig2-title" href="https://www.instagram.com/by_group/" id="ig-t" lang="en" dir="ltr" rel="noopener" target="_blank"><span class="ig-outline">FOLLOW US ON</span><span class="ig-solid">INSTAGRAM</span></a></div>
+<div class="ig2-title ig3-title"><span class="pband-en" lang="en" dir="ltr">INSTAGRAM</span><h2 id="ig-t">רגעים מהשטח</h2></div></div>
 <div class="rail-track ig-track" data-rail-scroll tabindex="0" aria-label="סרטונים מעמוד האינסטגרם של B.Y">{reels}</div></div></section>'''
     qa=[('מה B.Y Group עושה?', INTRO+' החברה פועלת מאז 1998 ומשרדיה בפתח תקווה.'),
         ('מה כוללת הפקת אירוע חברה?', SERVICES['events'][4]),
@@ -795,13 +799,33 @@ def write_home():
           preload='<link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">')
 
 
+def first_sentence(fragment, limit=170):
+    """Plain first sentence of an HTML/text fragment, cut at a word boundary."""
+    text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', fragment or '')).strip()
+    m = re.match(r'(.{40,}?[.!?])(\s|$)', text)
+    out = m.group(1) if m else text
+    if len(out) > limit:
+        out = out[:limit].rsplit(' ', 1)[0].rstrip(',;:–-') + '…'
+    return out
+
+
+def category_intro(lead_html, lang='he'):
+    """The category's full description, as a calm reading band right under the section bar."""
+    if not lead_html or not re.sub(r'<[^>]+>|\s', '', lead_html):
+        return ''
+    return (f'<section class="cat-intro" aria-label="{"על התחום" if lang == "he" else "About"}"><div class="wrap cat-intro-in">'
+            f'<span class="pband-en" lang="en" dir="ltr">OVERVIEW</span><div class="cat-intro-text">{lead_html}</div></div></section>')
+
+
 def portfolio_header(crumb, title, summary, visual='', actions='', kind='', summary_html=''):
     if kind == 'service-header':
         lead = f'<div class="cat-lead category-lead">{summary_html}</div>' if summary_html else (f'<p class="cat-lead">{e(summary)}</p>' if summary else '')
         bg = visual.replace('class="banner"', 'class="cat-hero-bg"') if visual else ''
         return (f'<header class="cat-hero">{bg}<div class="wrap cat-hero-in">{crumb}<div class="cat-hero-grid">'
-                f'<div class="cat-hero-title"><h1>{e(title)}</h1>' + (f'<div class="actions">{actions}</div>' if actions else '') + '</div>'
-                + (f'<div class="cat-hero-panel">{lead}</div>' if lead else '') + '</div></div></header>')
+                f'<div class="cat-hero-title"><h1>{e(title)}</h1>'
+                + (f'<p class="cat-hero-sub">{e(summary)}</p>' if summary and not summary_html else '')
+                + (f'<div class="actions">{actions}</div>' if actions else '') + '</div>'
+                + (f'<div class="cat-hero-panel">{lead}</div>' if summary_html else '') + '</div></div></header>')
     intro = f'<div class="portfolio-intro"><h1>{e(title)}</h1>'
     if summary_html:
         intro += f'<div class="deck category-lead">{summary_html}</div>'
@@ -837,7 +861,9 @@ def write_services():
         hero=image(cover,title,False,'banner') if cover else image('/assets/'+projects[0]+'.webp',PROJECTS[projects[0]][0],False,'banner')
         actions=contact_link('לתכנון פרויקט','service','button')
         original,lead,original_body,faq=original_category(path)
-        top=portfolio_header(crumb,original.get('title') or title,intro,hero,actions,'service-header',summary_html=lead)
+        short_lead = first_sentence(lead) if lead else intro
+        top=portfolio_header(crumb,original.get('title') or title,short_lead,hero,actions,'service-header')
+        intro_band = category_intro(lead) if lead and len(re.sub(r'<[^>]+>', '', lead)) > len(short_lead) + 20 else ''
         info=''.join(f'<section class="detail-card"><h3>{e(head)}</h3><p>{e(text)}</p></section>' for head,text in sections)
         links = {service_path(k):SERVICES[k][0] for k in extras[key]}
         for group_label, head, related_categories in GROUPS:
@@ -855,7 +881,7 @@ def write_services():
         related_services=related
         related_posts=section('מדריכים לתכנון',guide_tiles(guides),link('לבלוג',BLOG,'textlink'),anchor='category-guides')
         gallery=category_gallery(path,projects_heading(path),projects)
-        body=top+category_navigation(bool(gallery),bool(guides),has_details=bool(c),has_faq=bool(faq))+('' if path in SUBCATS_AFTER else subcategory_strip(path))+gallery+(subcategory_strip(path) if path in SUBCATS_AFTER else '')+c+category_faq(faq,path)+related_posts+related_services+close()
+        body=top+category_navigation(bool(gallery),bool(guides),has_details=bool(c),has_faq=bool(faq))+intro_band+('' if path in SUBCATS_AFTER else subcategory_strip(path))+gallery+(subcategory_strip(path) if path in SUBCATS_AFTER else '')+c+category_faq(faq,path)+related_posts+related_services+close()
         service={'@type':'Service','@id':canonical(path)+'#service','name':title,'serviceType':label,'description':intro,'url':canonical(path),'provider':{'@id':BASE+'/#organization'},'areaServed':ORGANIZATION['areaServed'],'image':BASE+'/assets/'+projects[0]+'.webp'}
         shell(path,title,desc,body,[schema,service,faq_schema(faq,path)],social_image=cover or '/assets/'+projects[0]+'.webp')
 
@@ -1231,7 +1257,19 @@ def write_projects():
         media_body=sanitize(project['body'],path)
         if not has_content and not media_body.strip().replace('<div>','').replace('</div>','').strip():
             media_body=''
-        label=f'<aside class="case-service"><span>{"תחום" if hebrew else "Service"}</span>{badge}{contact_link("לתכנון פרויקט דומה" if hebrew else "Discuss a project","project_aside","button")}</aside>' if badge else ''
+        # project facts from real data: every category it belongs to + what the project contains
+        member_of=[c for c in CATEGORIES.values() if c.get('lang', 'he')==language and any(x.get('path')==path for x in (c.get('projects') or []))]
+        if category and all(c['path']!=category['path'] for c in member_of): member_of.insert(0, category)
+        member_of=sorted(member_of, key=lambda c: c['path']!=(category or {}).get('path'))[:4]
+        areas=''.join(link(c['name'],c['path'],'case-chip') for c in member_of)
+        n_img=len(project['images'] or []); n_vid=len(project['videos'] or [])
+        contains=[]
+        if n_img: contains.append((f'גלריה · {n_img} תמונות' if hebrew else f'Gallery · {n_img} photos') if n_img>1 else ('תמונה' if hebrew else 'Photo'))
+        if n_vid: contains.append(('סרטון' if hebrew else 'Film') if n_vid==1 else (f'{n_vid} סרטונים' if hebrew else f'{n_vid} films'))
+        facts=(f'<div class="case-fact"><span>{"תחומים" if hebrew else "Services"}</span><div class="case-chips">{areas}</div></div>' if areas else '')
+        facts+=(f'<div class="case-fact"><span>{"בפרויקט" if hebrew else "Includes"}</span><p>{" · ".join(e(x) for x in contains)}</p></div>' if contains else '')
+        label=(f'<aside class="case-service case-facts"><h3>{"פרטי הפרויקט" if hebrew else "Project details"}</h3>{facts}'
+               f'{contact_link("לתכנון פרויקט דומה" if hebrew else "Discuss a project","project_aside","button")}</aside>') if (badge or facts) else ''
         side_film=''
         rest_videos=project['videos']
         if media_body and project['videos'] and video_player(project['videos'][0],title):

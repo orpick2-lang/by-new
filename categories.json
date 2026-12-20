@@ -3316,7 +3316,13 @@
     "og_image": "",
     "live_index": true,
     "lang": "he",
-    "projects": []
+    "projects": [
+      {
+        "path": "/projects/שיפוץ-מוסך-ומרכז-שירות-טסלה-2022/",
+        "title": "משרדי מטה טסלה",
+        "image": "https://www.by-p.com/wp-content/uploads/2024/02/IMG-20221114-WA0027-768x1024.jpg"
+      }
+    ]
   },
   {
     "path": "/project_type/הפקת-מסיבות-ואירועי-פורים-לחברות/",
