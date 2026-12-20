@@ -109,7 +109,7 @@ function setupHeroVideo() {
     origin: location.origin
   });
   const frame = document.createElement('iframe');
-  frame.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?' + parameters;
+  frame.src = 'https://www.youtube.com/embed/' + videoId + '?' + parameters;  // regular host: starts in HD (no-cookie host starts at 360p)
   frame.allow = 'autoplay; encrypted-media';
   frame.tabIndex = -1;
   frame.title = 'שואוריל ברקע';
@@ -136,10 +136,12 @@ function setupHeroVideo() {
             const started = performance.now();
             const reveal = () => {
               const quality = event.target.getPlaybackQuality?.() || '';
-              if (sharp.includes(quality) || performance.now() - started > 3500) background.classList.add('is-playing');
+              if (sharp.includes(quality) || performance.now() - started > 2500) background.classList.add('is-playing');
               else background._reveal = setTimeout(reveal, 250);
             };
             background._reveal = setTimeout(reveal, wait);
+          } else if (event.data === YT.PlayerState.BUFFERING) {
+            // a short re-buffer (e.g. a quality step-up): keep the current frame on screen, no black flash
           } else {
             clearTimeout(background._reveal);
             background.classList.remove('is-playing');
