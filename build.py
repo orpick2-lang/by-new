@@ -306,6 +306,8 @@ def logo_img(alt='B.Y Group', priority=False):
 # Desktop header navigation (old-site structure, refined). The full-screen menu (drawer) is kept as is
 # for mobile; set DESKTOP_NAV = False to return to the full-screen menu on desktop too.
 DESKTOP_NAV = True
+# Header on scroll: True = warm light glass with a black logo; False = the dark glass header (one-line revert)
+HEADER_LIGHT = True
 DNAV_ALL = {'הפקות': 'לכל תחום ההפקות', 'תוכן וקריאייטיב': 'לכל תחום התוכן והקריאייטיב',
             'חללים מסחריים': 'לכל תחום החללים המסחריים', 'ביתנים לתערוכות': 'לכל תחום הביתנים והתערוכות'}
 CHEVRON = '<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -384,7 +386,7 @@ def shell(path,title,desc,body,schema=(),lang='he',seo_title='', index=True, soc
     destination=path_file(path)
     destination.parent.mkdir(parents=True,exist_ok=True)
     destination.write_text(f'''<!doctype html>
-<html lang="{lang}" dir="{'rtl' if lang=='he' else 'ltr'}">
+<html lang="{lang}" dir="{'rtl' if lang=='he' else 'ltr'}"{' class="hdr-light"' if HEADER_LIGHT else ''}>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>{f'<meta name="description" content="{e(desc)}">' if desc else ''}<meta name="robots" content="{robots}">
 <link rel="canonical" href="{canonical(path)}">{hreflang}<meta property="og:title" content="{e(title)}">{f'<meta property="og:description" content="{e(desc)}">' if desc else ''}<meta property="og:url" content="{canonical(path)}"><meta property="og:site_name" content="B.Y Group"><meta property="og:image" content="{href(social_image)}">
