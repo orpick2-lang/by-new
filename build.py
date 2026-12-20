@@ -70,7 +70,7 @@ CATEGORIES = {p['path']: p for p in json.loads(Path('categories.json').read_text
 # Images shown only in the menu
 MENU_COVERS = {'/project_type/תוכן-וקריאייטיב/': '/assets/menu-content-creative.webp', '/project_type/הפקות/': 'https://www.by-p.com/wp-content/uploads/2026/01/DC0_8305-scaled.jpg'}
 # Categories with no suitable photo yet: shown as designed typographic cards
-NO_IMAGE = {'/project_type/מיתוג-חלל-פנים-חוץ/': 'SPACE BRANDING'}
+NO_IMAGE = {}   # every category now has a real cover
 CATEGORY_COVERS = {
     '/project_type/מיתוג-חלל-פנים-חוץ/': 'https://www.by-p.com/wp-content/uploads/2024/02/20231129_162303-scaled.jpg',
     '/project_type/ביתנים-וחללים-מסחריים/': '/assets/פופ-אפ-פקטורי-54.webp',
