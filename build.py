@@ -307,7 +307,7 @@ def logo_img(alt='B.Y Group', priority=False):
 # for mobile; set DESKTOP_NAV = False to return to the full-screen menu on desktop too.
 DESKTOP_NAV = True
 # Header on scroll: True = warm light glass with a black logo; False = the dark glass header (one-line revert)
-HEADER_LIGHT = True
+HEADER_LIGHT = False
 DNAV_ALL = {'הפקות': 'לכל תחום ההפקות', 'תוכן וקריאייטיב': 'לכל תחום התוכן והקריאייטיב',
             'חללים מסחריים': 'לכל תחום החללים המסחריים', 'ביתנים לתערוכות': 'לכל תחום הביתנים והתערוכות'}
 CHEVRON = '<svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
