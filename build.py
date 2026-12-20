@@ -861,9 +861,8 @@ def write_services():
         hero=image(cover,title,False,'banner') if cover else image('/assets/'+projects[0]+'.webp',PROJECTS[projects[0]][0],False,'banner')
         actions=contact_link('לתכנון פרויקט','service','button')
         original,lead,original_body,faq=original_category(path)
-        short_lead = first_sentence(lead) if lead else intro
-        top=portfolio_header(crumb,original.get('title') or title,short_lead,hero,actions,'service-header')
-        intro_band = category_intro(lead) if lead and len(re.sub(r'<[^>]+>', '', lead)) > len(short_lead) + 20 else ''
+        top=portfolio_header(crumb,original.get('title') or title,intro,hero,actions,'service-header',summary_html=lead)
+        intro_band = ''   # the full description stays in the hero (overview band removed by request)
         info=''.join(f'<section class="detail-card"><h3>{e(head)}</h3><p>{e(text)}</p></section>' for head,text in sections)
         links = {service_path(k):SERVICES[k][0] for k in extras[key]}
         for group_label, head, related_categories in GROUPS:
