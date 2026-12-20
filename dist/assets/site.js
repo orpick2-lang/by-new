@@ -131,7 +131,15 @@ function setupHeroVideo() {
             // Phones show YouTube's play/pause bar for a few seconds after start; wait it out.
             // The film is cropped (scaled up) so YouTube's title bar and corner buttons sit outside the frame.
             const wait = window.matchMedia('(pointer: coarse), (max-width: 900px)').matches ? 1800 : 700;
-            background._reveal = setTimeout(() => background.classList.add('is-playing'), wait);
+            // YouTube starts at a low bitrate and ramps up: keep the sharp poster until the stream is HD (max 3.5s).
+            const sharp = ['hd720', 'hd1080', 'hd1440', 'hd2160', 'highres'];
+            const started = performance.now();
+            const reveal = () => {
+              const quality = event.target.getPlaybackQuality?.() || '';
+              if (sharp.includes(quality) || performance.now() - started > 3500) background.classList.add('is-playing');
+              else background._reveal = setTimeout(reveal, 250);
+            };
+            background._reveal = setTimeout(reveal, wait);
           } else {
             clearTimeout(background._reveal);
             background.classList.remove('is-playing');

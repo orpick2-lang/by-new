@@ -3158,3 +3158,6 @@ body:has(.cat-hero-title) main :is(.copy, .prose) h3 { font-size: clamp(19px, 1.
 @media (min-width: 1180px) and (prefers-reduced-motion: reduce) {
   .dnav-panel.dnav-flat, .df-list li { transition: none !important; clip-path: none; }
 }
+
+/* Hero film: crop by real size instead of scale(), so YouTube streams a sharp (HD) rendition */
+.hero-video iframe { width: max(130cqw, 231.2cqh) !important; height: max(130cqh, 73.2cqw) !important; transform: translate(-50%, -50%) !important; image-rendering: auto; }
