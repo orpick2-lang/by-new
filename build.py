@@ -1095,6 +1095,17 @@ def category_gallery(path,title,curated=(),lang='he'):
             f'<p class="work-outline" aria-hidden="true" lang="en" dir="ltr">SELECTED WORK</p><h2 id="work-t" class="work-title">{e(title)}</h2>'
             f'{taxonomy_tiles(displayed[:first],title)}{more}</div></section>')
 
+def page_bar(selected, lang='he', label=''):
+    """In-page section bar under the hero: full-width, sticky under the header, scroll-spy, compact CTA once stuck."""
+    if len(selected) < 2:
+        return ''
+    he = lang == 'he'
+    links = ''.join(f'<a href="{a}">{e(n)}</a>' for n, a in selected)
+    cta = contact_link('לתכנון פרויקט', 'section_bar', 'pl2-cta') if he else en_contact_link('Plan a project', 'section_bar', 'pl2-cta')
+    return (f'<div class="pl2-bar"><nav class="wrap pl2" aria-label="{e(label or ("ניווט בעמוד" if he else "On this page"))}">'
+            f'<span class="pl2-label" lang="en" dir="ltr" aria-hidden="true">ON THIS PAGE</span><div class="pl2-links">{links}</div>{cta}</nav></div>')
+
+
 def category_navigation(has_projects, has_guides=False, lang='he', has_details=True, has_faq=False):
     if lang=='he':
         items=[('פרויקטים','#category-projects',has_projects),('על השירות','#category-details',has_details),('שאלות ותשובות','#category-faq',has_faq),('מדריכים','#category-guides',has_guides)]
@@ -1103,7 +1114,7 @@ def category_navigation(has_projects, has_guides=False, lang='he', has_details=T
         items=[('Projects','#category-projects',has_projects),('About the service','#category-details',has_details),('Questions and answers','#category-faq',has_faq)]
         label='On this page'
     selected=[(name,anchor) for name,anchor,show in items if show]
-    return f'<nav class="wrap page-links" aria-label="{label}">'+''.join(link(*item) for item in selected)+'</nav>' if len(selected)>1 else ''
+    return page_bar(selected, lang, label)
 
 
 def project_gallery(name,photos,hebrew=True):
@@ -1679,7 +1690,7 @@ def write_footer_pages():
         faq_html = category_faq(faq_records, path)
         nav_items = [('פרויקטים', '#page-projects', bool(projects)), ('התהליך', '#page-process', bool(steps)),
                      ('על השירות', '#page-details', True), ('שאלות ותשובות', '#category-faq', bool(faq_html))]
-        nav = '<nav class="wrap page-links" aria-label="ניווט בעמוד">' + ''.join(link(n, a) for n, a, show in nav_items if show) + '</nav>'
+        nav = page_bar([(n, a) for n, a, show in nav_items if show], 'he')
         related = related_areas([(page_label(a), a) for a in page.get('related', []) if a in LOCAL])
         service = {'@type': 'Service', '@id': canonical(path) + '#service', 'name': page['title'], 'serviceType': page['title'], 'description': page['desc'],
                    'url': canonical(path), 'provider': {'@id': BASE + '/#organization'}, 'areaServed': ORGANIZATION['areaServed'],
@@ -1814,7 +1825,7 @@ def write_english_pages():
         faq_records = [{'question': q, 'answer': f'<p>{e(a)}</p>'} for q, a in page.get('faq', [])]
         faq_html = category_faq(faq_records, path, 'en')
         nav_items = [('Projects', '#page-projects', bool(projects)), ('Process', '#page-process', bool(steps)), ('About the service', '#page-details', True), ('Q&A', '#category-faq', bool(faq_html))]
-        nav = '<nav class="wrap page-links" aria-label="On this page">' + ''.join(link(n, a) for n, a, show in nav_items if show) + '</nav>'
+        nav = page_bar([(n, a) for n, a, show in nav_items if show], 'en')
         service = {'@type': 'Service', '@id': canonical(path) + '#service', 'name': page['title'], 'serviceType': page['title'], 'description': page['desc'], 'url': canonical(path),
                    'provider': {'@id': BASE + '/#organization'}, 'areaServed': ORGANIZATION['areaServed'], 'image': cover if cover.startswith('http') else BASE + cover}
         shell(path, page['title'], page['desc'], top + nav + projects + steps + story + faq_html + en_related(page.get('related', [])),

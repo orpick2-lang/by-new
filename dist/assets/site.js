@@ -653,3 +653,37 @@ for (const input of document.querySelectorAll('[data-cv]')) {
   const fitAll = () => document.querySelectorAll('.dnav-item.has-sub').forEach((item) => item.dispatchEvent(new Event('focusin')));
   if (document.querySelector('.dnav-panel')) { window.addEventListener('load', fitAll); window.addEventListener('resize', () => requestAnimationFrame(fitAll), { passive: true }); }
 })();
+
+// In-page section bar: stuck state + scroll-spy (active link follows the section in view)
+(() => {
+  const bar = document.querySelector('.pl2-bar');
+  if (!bar) return;
+  const links = [...bar.querySelectorAll('.pl2-links a[href^="#"]')];
+  const targets = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))).filter(Boolean);
+  const row = bar.querySelector('.pl2-links');
+  let current = null, raf = 0;
+  const setActive = (link) => {
+    if (link === current) return;
+    current?.classList.remove('is-active'); current?.removeAttribute('aria-current');
+    current = link;
+    if (!link) return;
+    link.classList.add('is-active'); link.setAttribute('aria-current', 'true');
+    if (row.scrollWidth > row.clientWidth) {
+      const r = link.getBoundingClientRect(), rr = row.getBoundingClientRect();
+      if (r.left < rr.left + 16 || r.right > rr.right - 16) row.scrollBy({ left: (r.left + r.width / 2) - (rr.left + rr.width / 2), behavior: 'smooth' });
+    }
+  };
+  const update = () => {
+    raf = 0;
+    const top = parseFloat(getComputedStyle(bar).top) || 0;
+    bar.classList.toggle('is-stuck', bar.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 10);
+    const line = top + bar.offsetHeight + window.innerHeight * 0.25;
+    let active = null;
+    targets.forEach((t, i) => { if (t.getBoundingClientRect().top <= line) active = links[links.findIndex((a) => decodeURIComponent(a.hash.slice(1)) === t.id)] || links[i]; });
+    if (targets.length && targets[targets.length - 1].getBoundingClientRect().bottom < line) active = null;
+    setActive(active);
+  };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+  update();
+})();

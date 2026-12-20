@@ -3161,3 +3161,38 @@ body:has(.cat-hero-title) main :is(.copy, .prose) h3 { font-size: clamp(19px, 1.
 
 /* Hero film: crop by real size instead of scale(), so YouTube streams a sharp (HD) rendition */
 .hero-video iframe { width: max(130cqw, 231.2cqh) !important; height: max(130cqh, 73.2cqw) !important; transform: translate(-50%, -50%) !important; image-rendering: auto; }
+
+/* ===== In-page section bar v2 (all categories): seamless with the hero, sticky, scroll-spy ===== */
+.pl2-bar { --bar-top: 70px; position: sticky; top: var(--bar-top); z-index: 4; background: #0b0c0e; box-shadow: inset 0 1px 0 #ffffff14, inset 0 -1px 0 #ffffff14; transition: background .4s, box-shadow .4s; }
+@media (max-width: 1179px) { .pl2-bar { --bar-top: 64px; } }
+@media (max-width: 767px)  { .pl2-bar { --bar-top: 58px; } }
+.pl2-bar.is-stuck { background: #0b0c0ef0; -webkit-backdrop-filter: saturate(1.6) blur(20px); backdrop-filter: saturate(1.6) blur(20px); box-shadow: inset 0 -1px 0 #ffffff14, 0 18px 36px -26px #000000d9; }
+.pl2-bar + section, .pl2-bar + .section { margin-top: 0 !important; }
+.pl2 { display: flex; align-items: center; gap: clamp(20px, 3vw, 48px); min-height: 64px; }
+.pl2-label { flex: none; display: inline-flex; align-items: center; gap: 12px; font: 500 .6rem/1 Heebo, sans-serif; letter-spacing: .26em; color: #ffffff59; }
+.pl2-label::after { content: ""; width: 22px; height: 1px; background: currentColor; }
+html[dir="rtl"] .pl2-label { flex-direction: row-reverse; }
+.pl2-links { display: flex; align-items: stretch; gap: clamp(22px, 2.6vw, 40px); min-width: 0; overflow-x: auto; scrollbar-width: none; scroll-behavior: smooth; }
+.pl2-links::-webkit-scrollbar { display: none; }
+.pl2-links a { position: relative; flex: none; display: inline-flex; align-items: center; min-height: 64px; color: #ffffff8c; font-size: .93rem; letter-spacing: .005em; text-decoration: none; white-space: nowrap; transition: color .35s; }
+.pl2-links a::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: #fff; transform: scaleX(0); transform-origin: 100% 50%; transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+html[dir="ltr"] .pl2-links a::after { transform-origin: 0 50%; }
+.pl2-links a:hover { color: #fff; }
+.pl2-links a.is-active { color: #fff; }
+.pl2-links a.is-active::after { transform: scaleX(1); }
+.pl2-links a:focus-visible { outline: none; color: #fff; text-decoration: underline; text-underline-offset: .3em; }
+.pl2-cta { flex: none; margin-inline-start: auto; display: inline-flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 18px; border-radius: 999px; background: #fff; color: #0b0c0e !important; font-size: .85rem; font-weight: 500; text-decoration: none !important; opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .4s, transform .5s cubic-bezier(.2,.7,.2,1), visibility 0s linear .4s, background .3s, color .3s; }
+.pl2-cta::after { content: ""; width: 12px; height: 12px; background: currentColor; -webkit-mask: var(--arr-go) center / contain no-repeat; mask: var(--arr-go) center / contain no-repeat; }
+.pl2-bar.is-stuck .pl2-cta { opacity: 1; visibility: visible; transform: none; transition: opacity .4s, transform .5s cubic-bezier(.2,.7,.2,1), visibility 0s, background .3s, color .3s; }
+.pl2-cta:hover { background: #8fb3dc; }
+/* anchors land below header + bar */
+main [id] { scroll-margin-top: calc(var(--bar-top-anchor, 70px) + 64px + 16px); }
+@media (max-width: 1179px) { main [id] { --bar-top-anchor: 64px; } }
+@media (max-width: 767px) {
+  main [id] { --bar-top-anchor: 58px; scroll-margin-top: calc(58px + 52px + 12px); }
+  .pl2 { min-height: 52px; gap: 0; padding-inline: 0 !important; }
+  .pl2-label, .pl2-cta { display: none; }
+  .pl2-links { padding-inline: var(--gutter, 20px); gap: 26px; -webkit-mask: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); mask: linear-gradient(90deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%); }
+  .pl2-links a { min-height: 52px; font-size: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) { .pl2-links a::after, .pl2-cta { transition: none; } }
