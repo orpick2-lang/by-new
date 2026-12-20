@@ -333,23 +333,14 @@ def desktop_nav(path, lang='he'):
     items = []
     for n, (label, url, children) in enumerate(groups):
         current = path == url or any(path == u for _, u in children)
-        def sub_en(t):
-            if not he:
-                return ''
-            en = DNAV_SUB_EN.get(t) or SC_EN.get(t) or PC_EN.get(t, '')
-            return f'<small lang="en" dir="ltr">{e(en)}</small>' if en else ''
-        sub = ''.join(f'<li style="--i:{k}"><a href="{href(u)}"' + (' aria-current="page"' if path == u else '') + f'><span class="dnav-t"><span>{e(t)}</span>{sub_en(t)}</span><i aria-hidden="true"></i></a></li>' for k, (t, u) in enumerate(children))
-        all_label = DNAV_ALL.get(label, 'לכל התחום') if he else f'All {label}'
-        eyebrow, blurb = DNAV_INTRO.get(label, ('', ''))
-        count = len(children)
-        intro = (f'<div class="dnav-intro"><span class="dnav-eyebrow" lang="en" dir="ltr">{e(eyebrow)}</span>'
-                 f'<p class="dnav-title">{e(label)}</p><p class="dnav-blurb">{e(blurb)}</p>'
-                 f'<a class="dnav-all" href="{href(url)}" aria-label="{e(all_label)}"><span>{"לכל התחום" if he else "View all"}</span><i aria-hidden="true"></i></a>'
-                 f'<span class="dnav-count" aria-hidden="true">{count:02d} {"תחומים" if he else "areas"}</span></div>')
+        sub = ''.join(f'<li style="--i:{k}"><a href="{href(u)}"' + (' aria-current="page"' if path == u else '') + f'>{e(t)}</a></li>' for k, (t, u) in enumerate(children))
+        all_label = 'לכל התחום' if he else 'View all'
         items.append(
             f'<li class="dnav-item has-sub{" is-current" if current else ""}"><a class="dnav-link" href="{href(url)}"' + (' aria-current="page"' if path == url else '') + f'>{e(label)}</a>'
             f'<button type="button" class="dnav-caret" aria-expanded="false" aria-controls="dnav-{n}" aria-label="{("תת-תפריט " if he else "Submenu: ") + e(label)}">{CHEVRON}</button>'
-            f'<div class="dnav-panel dnav-mega" id="dnav-{n}">{intro}<ul class="dnav-sub{" cols-2" if count > 4 else ""}">{sub}</ul></div></li>')
+            f'<div class="dnav-panel dnav-flat" id="dnav-{n}"><div class="df-inner">'
+            f'<div class="df-side"><span class="df-label">{e(label)}</span><a class="df-all" href="{href(url)}" aria-label="{e(DNAV_ALL.get(label, all_label) if he else all_label)}">{all_label}</a></div>'
+            f'<ul class="df-list{" df-cols" if len(children) > 4 else ""}">{sub}</ul></div></div></li>')
     for label, url in ((('אודות', ABOUT), ('יצירת קשר', CONTACT)) if he else (('About', EN_ABOUT), ('Contact', EN_CONTACT))):
         items.append(f'<li class="dnav-item{" is-current" if path == url else ""}"><a class="dnav-link" href="{href(url)}"' + (' aria-current="page"' if path == url else '') + f'>{e(label)}</a></li>')
     return f'<nav class="dnav" aria-label="{"ניווט ראשי" if he else "Main navigation"}"><ul class="dnav-list">{"".join(items)}</ul></nav>'
