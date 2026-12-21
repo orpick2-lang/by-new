@@ -1310,6 +1310,13 @@ def sanitize(raw, path):
     except etree.ParserError:
         return '<p>'+e(plain(raw))+'</p>'
     seen_ids = {"main", "navigation", "drawer-heading", "lead-dialog", "lead-title", "showreel", "selected", "contact-form", "popup-form"}
+    # leftover arrow markers from the old site's call-to-action lines (">>>" renders as "<<<" in RTL)
+    arrows = re.compile(r'\s*(?:>{2,}|<{2,}|»{2,}|«{2,})\s*')
+    for node in tree.iter():
+        if not isinstance(node.tag, str):
+            continue
+        if node.text and arrows.search(node.text): node.text = arrows.sub(' ', node.text).rstrip() if node.text.strip(' ><»«') else ''
+        if node.tail and arrows.search(node.tail): node.tail = arrows.sub(' ', node.tail)
     for node in list(tree.iterdescendants()):
         if not isinstance(node.tag,str):
             if node.getparent() is not None:
