@@ -126,7 +126,12 @@ function setupHeroVideo() {
         onStateChange(event) {
           // Reveal the film only once YouTube's start-up title and controls have faded,
           // and hide it again whenever it stops (so no pause/replay UI is ever seen).
-          if (event.data === YT.PlayerState.PLAYING) {
+          clearTimeout(background._stall); clearTimeout(background._kick);
+          if (event.data === YT.PlayerState.PLAYING && background._shownOnce) {
+            // back from a stall: show the film again straight away
+            clearTimeout(background._reveal);
+            background.classList.add('is-playing');
+          } else if (event.data === YT.PlayerState.PLAYING) {
             clearTimeout(background._reveal);
             // Phones show YouTube's play/pause bar for a few seconds after start; wait it out.
             // The film is cropped (scaled up) so YouTube's title bar and corner buttons sit outside the frame.
@@ -136,12 +141,18 @@ function setupHeroVideo() {
             const started = performance.now();
             const reveal = () => {
               const quality = event.target.getPlaybackQuality?.() || '';
-              if (sharp.includes(quality) || performance.now() - started > 2500) background.classList.add('is-playing');
+              if (sharp.includes(quality) || performance.now() - started > 2500) { background.classList.add('is-playing'); background._shownOnce = true; }
               else background._reveal = setTimeout(reveal, 250);
             };
             background._reveal = setTimeout(reveal, wait);
           } else if (event.data === YT.PlayerState.BUFFERING) {
-            // a short re-buffer (e.g. a quality step-up): keep the current frame on screen, no black flash
+            // short re-buffers keep the frame; a real stall fades to the dark backdrop instead of a frozen frame,
+            // and a long one re-requests the stream from the current position
+            const player = event.target;
+            background._stall = setTimeout(() => background.classList.remove('is-playing'), 1200);
+            background._kick = setTimeout(() => {
+              try { player.seekTo(player.getCurrentTime() + 0.05, true); player.playVideo(); } catch (_) {}
+            }, 6000);
           } else {
             clearTimeout(background._reveal);
             background.classList.remove('is-playing');
