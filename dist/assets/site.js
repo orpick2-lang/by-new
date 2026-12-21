@@ -95,12 +95,8 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 function setupHeroVideo() {
   if (!background || background.dataset.requested || motionPreference.matches || navigator.connection?.saveData) return;
   background.dataset.requested = 'true';
-  if (!window.YT?.Player && !document.querySelector('script[src*="youtube.com/iframe_api"]')) {
-    const api = document.createElement('script');   // fetched in parallel with the player itself
-    api.src = 'https://www.youtube.com/iframe_api';
-    api.async = true;
-    document.head.append(api);
-  }
+  // No YouTube iframe_api: players driven through it are throttled (they stall after ~3s).
+  // We talk to the embed directly with YouTube's postMessage widget protocol instead.
   const videoId = background.dataset.videoBackground;
   const parameters = new URLSearchParams({
     autoplay: '1', loop: '1', playlist: videoId, controls: '0',
@@ -109,73 +105,63 @@ function setupHeroVideo() {
     origin: location.origin
   });
   const frame = document.createElement('iframe');
-  frame.src = 'https://www.youtube.com/embed/' + videoId + '?' + parameters;  // regular host: starts in HD (no-cookie host starts at 360p)
+  frame.src = 'https://www.youtube.com/embed/' + videoId + '?' + parameters;
   frame.allow = 'autoplay; encrypted-media';
   frame.tabIndex = -1;
   frame.title = 'שואוריל ברקע';
   frame.referrerPolicy = 'strict-origin-when-cross-origin';
   background.append(frame);
-  const usePoster = () => background.classList.remove('is-playing');
-  const bindPlayer = () => {
-    const player = new YT.Player(frame, {
-      events: {
-        onReady(event) {
-          event.target.mute();
-          if (!motionPreference.matches) event.target.playVideo();
-        },
-        onStateChange(event) {
-          // Reveal the film only once YouTube's start-up title and controls have faded,
-          // and hide it again whenever it stops (so no pause/replay UI is ever seen).
-          clearTimeout(background._stall); clearTimeout(background._kick);
-          if (event.data === YT.PlayerState.PLAYING && background._shownOnce) {
-            // back from a stall: show the film again straight away
-            clearTimeout(background._reveal);
-            background.classList.add('is-playing');
-          } else if (event.data === YT.PlayerState.PLAYING) {
-            clearTimeout(background._reveal);
-            // Phones show YouTube's play/pause bar for a few seconds after start; wait it out.
-            // The film is cropped (scaled up) so YouTube's title bar and corner buttons sit outside the frame.
-            const wait = window.matchMedia('(pointer: coarse), (max-width: 900px)').matches ? 1800 : 700;
-            // YouTube starts at a low bitrate and ramps up: keep the sharp poster until the stream is HD (max 3.5s).
-            const sharp = ['hd720', 'hd1080', 'hd1440', 'hd2160', 'highres'];
-            const started = performance.now();
-            const reveal = () => {
-              const quality = event.target.getPlaybackQuality?.() || '';
-              if (sharp.includes(quality) || performance.now() - started > 2500) { background.classList.add('is-playing'); background._shownOnce = true; }
-              else background._reveal = setTimeout(reveal, 250);
-            };
-            background._reveal = setTimeout(reveal, wait);
-          } else if (event.data === YT.PlayerState.BUFFERING) {
-            // short re-buffers keep the frame; a real stall fades to the dark backdrop instead of a frozen frame,
-            // and a long one re-requests the stream from the current position
-            const player = event.target;
-            background._stall = setTimeout(() => background.classList.remove('is-playing'), 1200);
-            background._kick = setTimeout(() => {
-              try { player.seekTo(player.getCurrentTime() + 0.05, true); player.playVideo(); } catch (_) {}
-            }, 6000);
-          } else {
-            clearTimeout(background._reveal);
-            background.classList.remove('is-playing');
-            if (event.data === YT.PlayerState.ENDED || event.data === YT.PlayerState.PAUSED) {
-              if (!motionPreference.matches && !document.hidden) event.target.playVideo();
-            }
-          }
-        },
-        onAutoplayBlocked: usePoster,
-        onError: usePoster
-      }
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && !motionPreference.matches) player.playVideo?.();
-    });
-    motionPreference.addEventListener('change', (event) => {
-      if (!event.matches) return;
-      player.pauseVideo?.();
-      usePoster();
-    });
+
+  const send = (func, args = []) => frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), '*');
+  const show = () => { background.classList.add('is-playing'); background._shownOnce = true; };
+  const hide = () => background.classList.remove('is-playing');
+  const sharp = ['hd720', 'hd1080', 'hd1440', 'hd2160', 'highres'];
+  let quality = '', currentTime = 0, state = -1;
+
+  const onState = (next) => {
+    state = next;
+    clearTimeout(background._stall); clearTimeout(background._kick);
+    if (next === 1) {                                   // PLAYING
+      clearTimeout(background._reveal);
+      if (background._shownOnce) return show();         // back from a stall: show straight away
+      // wait out YouTube's start-up title/controls, and prefer an HD stream before revealing (max 2.5s)
+      const wait = window.matchMedia('(pointer: coarse), (max-width: 900px)').matches ? 1800 : 700;
+      const started = performance.now();
+      const reveal = () => {
+        if (state !== 1) return;
+        if (sharp.includes(quality) || performance.now() - started > 2500) show();
+        else background._reveal = setTimeout(reveal, 250);
+      };
+      background._reveal = setTimeout(reveal, wait);
+    } else if (next === 3) {                            // BUFFERING
+      // a short re-buffer keeps the frame; a real stall fades to the backdrop; a long one re-requests the stream
+      background._stall = setTimeout(hide, 1200);
+      background._kick = setTimeout(() => { send('seekTo', [currentTime + 0.05, true]); send('playVideo'); }, 6000);
+    } else {
+      clearTimeout(background._reveal);
+      hide();
+      if ((next === 0 || next === 2) && !motionPreference.matches && !document.hidden) send('playVideo');   // ENDED / PAUSED
+    }
   };
-  if (window.YT?.Player) bindPlayer();
-  else window.onYouTubeIframeAPIReady = bindPlayer;
+
+  window.addEventListener('message', (event) => {
+    if (event.source !== frame.contentWindow || typeof event.data !== 'string') return;
+    let data; try { data = JSON.parse(event.data); } catch (_) { return; }
+    if (data.event === 'onReady') { send('mute'); send('playVideo'); }
+    else if (data.event === 'onStateChange') onState(Number(data.info));
+    else if (data.event === 'onError' || data.event === 'onAutoplayBlocked') hide();
+    else if (data.event === 'infoDelivery' && data.info) {
+      if (data.info.playbackQuality) quality = data.info.playbackQuality;
+      if (typeof data.info.currentTime === 'number') currentTime = data.info.currentTime;
+      if (typeof data.info.playerState === 'number' && data.info.playerState !== state) onState(data.info.playerState);
+    }
+  });
+  // subscribe to the player's events (repeat until it answers)
+  const listen = () => frame.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), '*');
+  frame.addEventListener('load', () => { listen(); let n = 0; const t = setInterval(() => { listen(); if (++n > 6 || state !== -1) clearInterval(t); }, 400); });
+
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !motionPreference.matches) send('playVideo'); });
+  motionPreference.addEventListener('change', (event) => { if (!event.matches) return; send('pauseVideo'); hide(); });
 }
 
 if (background) {

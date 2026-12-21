@@ -798,7 +798,7 @@ def write_home():
     webpage={'@type':'WebPage','@id':BASE+'/#webpage','url':BASE+'/','name':'B.Y הפקות ותוכן | הפקת אירועי חברה, כנסים, ביתנים ותוכן','inLanguage':'he','isPartOf':{'@id':BASE+'/#website'},'about':{'@id':BASE+'/#organization'},'primaryImageOfPage':BASE+'/assets/showreel-poster-1280.webp'}
     clientlist={'@type':'ItemList','name':'בין לקוחותינו','itemListElement':[{'@type':'ListItem','position':i+1,'name':n} for i,n in enumerate(named)]}
     shell('/','הפקת אירועי חברה, כנסים, ביתנים ותוכן',INTRO,hero+productions+content+exhibitions+about+clients+instagram+reviews+facts,[webpage,home_faq,clientlist],
-          preload='<link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">')
+          preload='<link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">')
 
 
 def first_sentence(fragment, limit=170):
@@ -1995,7 +1995,7 @@ def write_english_pages():
     faq_data = {'@type': 'FAQPage', '@id': canonical(path) + '#faq', 'inLanguage': 'en', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in qa]}
     shell(path, 'Event Production and Creative Services', 'B.Y Group is an Israeli production company since 1998: corporate events and conferences, exhibition booths and commercial spaces, video and creative content, in Israel and abroad.',
           hero + bands + about + clients + facts, [faq_data], lang='en', seo_title='Event Production and Creative Services Company | B.Y Group Productions',
-          preload='<link rel="preconnect" href="https://www.youtube-nocookie.com"><link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">')
+          preload='<link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">')
 
 def write_team_pages():
     for t in TEAM_PAGES:
