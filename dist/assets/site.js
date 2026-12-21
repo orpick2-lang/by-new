@@ -193,10 +193,12 @@ for (const rail of document.querySelectorAll('[data-rail]')) {
   const scroller = rail.querySelector('[data-rail-scroll]');
   const controls = rail.querySelector('[data-rail-controls]');
   controls.hidden = false;
-  controls.addEventListener('click', (event) => {
+  // delegate on the rail itself: the buttons may be moved onto the track (see "Carousel arrows" below)
+  rail.addEventListener('click', (event) => {
     const button = event.target.closest('[data-scroll]');
-    if (!button) return;
-    const direction = button.dataset.scroll === 'forward' ? -1 : 1;
+    if (!button || !rail.contains(button)) return;
+    const rtl = getComputedStyle(scroller).direction === 'rtl';
+    const direction = (button.dataset.scroll === 'forward' ? 1 : -1) * (rtl ? -1 : 1);
     scroller.scrollBy({ left: direction * scroller.clientWidth * .8, behavior: motionPreference.matches ? 'instant' : 'smooth' });
   });
 }
@@ -686,4 +688,37 @@ for (const input of document.querySelectorAll('[data-cv]')) {
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
   window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
   update();
+})();
+
+// Carousel arrows on the carousel itself: move each rail's prev/next buttons onto the track (desktop/tablet)
+(() => {
+  for (const rail of document.querySelectorAll('[data-rail]')) {
+    const track = rail.querySelector('[data-rail-scroll]');
+    const controls = rail.querySelector('[data-rail-controls]');
+    if (!track || !controls) continue;
+    const back = controls.querySelector('[data-scroll="back"]');
+    const forward = controls.querySelector('[data-scroll="forward"]');
+    if (!back || !forward) continue;
+    const stage = document.createElement('div');
+    stage.className = 'rail-stage';
+    track.before(stage);
+    stage.append(track);
+    back.classList.add('rail-arrow', 'rail-arrow-back');
+    forward.classList.add('rail-arrow', 'rail-arrow-forward');
+    stage.append(back, forward);
+    controls.classList.add('is-moved');
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const max = track.scrollWidth - track.clientWidth;
+      const pos = Math.abs(track.scrollLeft);
+      stage.classList.toggle('no-overflow', max <= 4);
+      back.toggleAttribute('data-off', pos <= 4);
+      forward.toggleAttribute('data-off', pos >= max - 4);
+    };
+    track.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener('load', update);
+    update();
+  }
 })();

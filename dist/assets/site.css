@@ -3383,3 +3383,33 @@ main [id] { scroll-margin-top: calc(12px + 62px + 8px + 56px + 16px); }
 @media (max-width: 767px) { .top.is-scrolled > .wrap { padding-inline: 14px 8px !important; } .pl2-bar.is-stuck > .wrap { padding-inline: 0 !important; } }
 /* the island adds a 1px frame on each side: keep the page from shifting */
 .top:not(.over-hero).is-scrolled { margin-bottom: calc(var(--hdr-h) - var(--hdr-h2) - 2px) !important; }
+
+/* ===== Carousel arrows on the carousel itself ===== */
+.rail-stage { position: relative; }
+[data-rail-controls].is-moved { display: none !important; }
+.pband-rail .pband-railfoot { display: none !important; }
+.pband-rail .mrail-foot { margin-inline-end: 0 !important; }
+.rail-stage > .rail-arrow { position: absolute; z-index: 3; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 54px; height: 54px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid #ffffff3d; background: #0b0c0e8c; color: #fff; font-size: 0;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 #ffffff26, 0 14px 34px -14px #000000b3;
+  transition: background .35s, color .35s, border-color .35s, opacity .35s, transform .45s cubic-bezier(.2,.7,.2,1), visibility 0s linear 0s; }
+.rail-stage > .rail-arrow > span { display: none; }
+.rail-stage > .rail-arrow::before { content: ""; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--arr-go) center / contain no-repeat; mask: var(--arr-go) center / contain no-repeat; }
+.rail-stage > .rail-arrow-back::before { -webkit-mask-image: var(--arr-back); mask-image: var(--arr-back); }
+.rail-stage > .rail-arrow-back { inset-inline-start: clamp(12px, 1.6vw, 24px); }
+.rail-stage > .rail-arrow-forward { inset-inline-end: clamp(12px, 1.6vw, 24px); }
+.rail-stage > .rail-arrow:hover, .rail-stage > .rail-arrow:focus-visible { background: #fff; color: #0b0c0e; border-color: #fff; transform: scale(1.06); }
+.rail-stage > .rail-arrow:focus-visible { outline: 2px solid #D4145A; outline-offset: 3px; }
+.rail-stage > .rail-arrow:active { transform: scale(.96); }
+.rail-stage > .rail-arrow[data-off] { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s, visibility 0s linear .35s; }
+.rail-stage.no-overflow > .rail-arrow { display: none; }
+/* full-bleed rails: keep the arrows inside the page margins */
+.rv2 .rail-stage > .rail-arrow-back { inset-inline-start: max(12px, calc(var(--rv-pad) - 27px)); }
+.rv2 .rail-stage > .rail-arrow-forward { inset-inline-end: max(12px, calc(var(--rv-pad) - 27px)); }
+.rv2 .rail-stage > .rail-arrow { top: calc(50% - 12px); }
+.pband-rail .rail-stage > .rail-arrow { top: calc(50% - 2px); }
+@media (max-width: 700px) { .rail-stage > .rail-arrow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rail-stage > .rail-arrow { transition: none; } }
+.rv2 .rail-stage > .rail-arrow-back { inset-inline-start: max(60px, calc(var(--rv-pad) + 8px)); }
+.rv2 .rail-stage > .rail-arrow-forward { inset-inline-end: max(60px, calc(var(--rv-pad) + 8px)); }
