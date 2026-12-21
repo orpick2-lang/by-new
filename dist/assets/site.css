@@ -3440,15 +3440,30 @@ main [id] { scroll-margin-top: calc(12px + 62px + 8px + 56px + 16px); }
   body.is-home .hero .hero-content { justify-content: flex-end; }
 }
 
-/* ===== Homepage "about": editorial split — the photo bleeds edge to edge, top to bottom ===== */
-body.is-home .home-about { padding-block: 0 !important; overflow: hidden; }
-body.is-home .home-about .wrap { width: 100%; max-width: none; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 !important; align-items: stretch; }
-body.is-home .home-about .wrap > div { align-self: center; padding-block: clamp(88px, 9vw, 150px); padding-inline-start: max(5vw, calc((100vw - var(--max, 1320px)) / 2)); padding-inline-end: clamp(40px, 6vw, 112px); }
-body.is-home .home-about .wrap > div p { max-width: 48ch; }
-body.is-home .home-about img { width: 100%; height: 100%; min-height: clamp(560px, 46vw, 760px); aspect-ratio: auto; object-fit: cover; object-position: center 40%;
-  border-radius: 0 !important; box-shadow: none !important; display: block; }
+
+/* ===== Homepage "about" photo: framed, with depth and a caption chip ===== */
+body.is-home .home-about .wrap { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; }
+.hab-media { position: relative; margin: 0; isolation: isolate; }
+.hab-media::before { content: ""; position: absolute; z-index: -1; inset: 26px -26px -26px 26px; border: 1px solid #0b0c0e2e; border-radius: 26px; pointer-events: none; }
+html[dir="rtl"] .hab-media::before { inset: 26px 26px -26px -26px; }
+.hab-media img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 24px !important;
+  box-shadow: 0 50px 90px -50px #0b0c0e99, 0 18px 36px -24px #0b0c0e4d !important; transition: transform 1.6s cubic-bezier(.16,.84,.24,1), filter .8s; }
+.hab-media { overflow: visible; }
+.hab-media > img { clip-path: inset(0 round 24px); }
+@media (hover: hover) { .hab-media:hover > img { transform: scale(1.025); filter: saturate(1.06); } }
+.hab-chip { position: absolute; inset-block-end: 22px; inset-inline-start: 22px; display: grid; gap: 3px; padding: 14px 20px 15px; border-radius: 16px;
+  background: #0b0c0eb3; -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: inset 0 1px 0 #ffffff1f, 0 14px 30px -16px #000000b3; color: #fff; }
+.hab-chip span { font-size: .72rem; letter-spacing: .08em; color: #ffffffa6; }
+.hab-chip b { font-size: 1.05rem; font-weight: 500; letter-spacing: -.01em; }
+.hab-chip::before { content: ""; position: absolute; inset-block: 16px; inset-inline-start: 0; width: 2px; border-radius: 2px; background: linear-gradient(180deg, #E8306F, #A30F45); }
 @media (max-width: 900px) {
   body.is-home .home-about .wrap { grid-template-columns: 1fr; }
-  body.is-home .home-about img { order: -1; min-height: 0; height: auto; aspect-ratio: 4 / 3; }
-  body.is-home .home-about .wrap > div { padding: 52px 5vw 64px; }
+  .hab-media::before { inset: 14px 14px -14px -14px; border-radius: 20px; }
+  html[dir="ltr"] .hab-media::before { inset: 14px -14px -14px 14px; }
+  .hab-media img { border-radius: 18px !important; }
+  .hab-media > img { clip-path: inset(0 round 18px); }
+  .hab-chip { inset-block-end: 14px; inset-inline-start: 14px; padding: 11px 16px 12px; }
+}
+@media (max-width: 900px) {
+  .hab-media::before, html[dir="ltr"] .hab-media::before, html[dir="rtl"] .hab-media::before { inset: 14px 10px -14px 10px; }
 }

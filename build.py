@@ -770,7 +770,7 @@ def write_home():
         [('הפקות וידאו 3D','הפקות-וידאו-3d'),('מופעים ואירועי קונספט','מופעים-ואירועי-קונספט'),('מיצגי במה ומולטימדיה','מיצגי-במה-ומולטימדיה'),('סרטוני תדמית','סרטוני-תדמית-ומוצר'),('סרטוני מוצר','הפקת-סרטוני-מוצר'),('סרטוני Ai לחברות','ai-video'),('סרטונים לאירוע חברה','סרטונים-לאירוע-חברה'),('פרסומות וקליפים','פרסומות-וקליפים'),('תוכן וטכנולוגיה','תוכן-וטכנולוגיה')],'dark',3,rail=True)
     exhibitions=pillar_band('exhibitions','EXHIBITIONS','תערוכות ומרכזי מבקרים','עיצוב והקמת ביתנים, מתקני תצוגה וחללי מותג בארץ ובחו״ל. מהבריף וההדמיה ועד להתקנה.','ביתנים-ותערוכות',
         [('ביתנים לתערוכות','ביתנים-ותערוכות'),('חדש! Smart LED','/smart-led/'),('עיצוב חללים מסחריים, חנויות ופופ-אפים','חללים-מסחריים-חנויות-ופופ-אפים'),('מתקני תצוגה','מתקני-תצוגה'),('מיתוג חלל פנים/חוץ','מיתוג-חלל-פנים-חוץ'),('לוגיסטיקה והפקה טכנית','לוגיסטיקה-והפקה-טכנית')],'light',3,feature=True)
-    about=f'''<section class="home-about"><div class="wrap"><div><span class="pband-en" lang="en" dir="ltr">ABOUT B.Y</span><h2>נעים להכיר,<br>אנחנו B.Y</h2><p>מאז 1998 אנחנו מפיקים אירועים וכנסים, יוצרים תוכן ווידאו ומעצבים ביתנים וחללים לחברות ולארגונים. צוותי ההפקה, הקריאייטיב והסטודיו עובדים יחד כדי לפתח רעיון שמתאים למותג ולהוציא אותו לפועל.</p>{link('עוד על B.Y',ABOUT,'textlink')}</div>{image('https://www.by-p.com/wp-content/uploads/2025/09/תמונת-רקע-scaled.jpg','B.Y Group – הפקות ותוכן')}</div></section>'''
+    about=f'''<section class="home-about"><div class="wrap"><div><span class="pband-en" lang="en" dir="ltr">ABOUT B.Y</span><h2>נעים להכיר,<br>אנחנו B.Y</h2><p>מאז 1998 אנחנו מפיקים אירועים וכנסים, יוצרים תוכן ווידאו ומעצבים ביתנים וחללים לחברות ולארגונים. צוותי ההפקה, הקריאייטיב והסטודיו עובדים יחד כדי לפתח רעיון שמתאים למותג ולהוציא אותו לפועל.</p>{link('עוד על B.Y',ABOUT,'textlink')}</div><figure class="hab-media">{image('https://www.by-p.com/wp-content/uploads/2025/09/תמונת-רקע-scaled.jpg','B.Y Group – הפקות ותוכן')}<figcaption class="hab-chip"><span>מאז 1998</span><b>30 שנות ניסיון</b></figcaption></figure></div></section>'''
     media=json.loads(Path('homepage-media.json').read_text())
     named=[i['alt'] for i in media['logos'] if i['alt']]
     def logo_row(items, hidden=False):
@@ -1977,7 +1977,7 @@ def write_english_pages():
     about = ('<section class="home-about"><div class="wrap"><div><span class="pband-en">Pleasure to meet you, we are B.Y Productions</span><h2>Every brand has<br>a story to tell</h2>'
              '<p>That is why each event we produce is different from the last, stands on its own and redefines our creativity and capabilities. We love taking on any challenge, turning dreams into reality and making the impossible possible.</p>'
              '<p>We offer a complete package of services tailored precisely to your needs. So be yourselves, come with an open mind, and leave the rest to us.</p>'
-             f'{link("More about B.Y", EN_ABOUT, "textlink")}</div>{image("https://www.by-p.com/wp-content/uploads/2025/09/תמונת-רקע-scaled.jpg", "B.Y Group – events and content production")}</div></section>')
+             f'{link("More about B.Y", EN_ABOUT, "textlink")}</div><figure class="hab-media">{image("https://www.by-p.com/wp-content/uploads/2025/09/תמונת-רקע-scaled.jpg", "B.Y Group – events and content production")}<figcaption class="hab-chip"><span>Since 1998</span><b>30 years of experience</b></figcaption></figure></div></section>')
     media = json.loads(Path('homepage-media.json').read_text())
     half = (len(media['logos']) + 1) // 2
     def logo_row(items, hidden=False):
