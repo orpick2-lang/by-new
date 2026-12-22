@@ -843,27 +843,6 @@ for (const input of document.querySelectorAll('[data-cv]')) {
 
   if (!desk) return;
 
-  // 2) Stacking homepage bands
-  if (document.body.classList.contains('is-home')) {
-    const bands = [...document.querySelectorAll('main > .pband')];
-    if (bands.length > 1) {
-      root.classList.add('stack-on');
-      const measure = () => bands.forEach((b, i) => { b.style.setProperty('--z', i + 1); b.style.setProperty('--stick', `${Math.min(0, innerHeight - b.offsetHeight)}px`); });
-      const cover = () => bands.forEach((b) => {
-        const next = b.nextElementSibling; if (!next) return;
-        const t = next.getBoundingClientRect().top;
-        const p = Math.max(0, Math.min(1, 1 - t / innerHeight));
-        b.style.setProperty('--cover', p.toFixed(3));
-      });
-      let q = 0; const onScroll = () => { if (!q) q = requestAnimationFrame(() => { q = 0; cover(); }); };
-      measure(); cover();
-      addEventListener('scroll', onScroll, { passive: true });
-      addEventListener('resize', () => { measure(); cover(); });
-      addEventListener('load', () => { measure(); cover(); });
-      new ResizeObserver(measure).observe(document.querySelector('main'));
-    }
-  }
-
   // 3) Mask-line headings
   const heads = document.querySelectorAll('main :is(.pband-head h2, .ig3-title h2, .rv2 h2, .home-faq h2, .home-about h2, .sectionhead h2, .cat-band h2, .project-story h2)');
   if (heads.length && 'IntersectionObserver' in window) {
@@ -878,34 +857,6 @@ for (const input of document.querySelectorAll('[data-cv]')) {
       io.observe(h);
     });
   }
-
-  // 6) Custom cursor
-  const dot = document.createElement('div'); dot.className = 'cur-dot'; dot.setAttribute('aria-hidden', 'true');
-  const ring = document.createElement('div'); ring.className = 'cur-ring'; ring.setAttribute('aria-hidden', 'true');
-  ring.innerHTML = `<b>${root.lang?.startsWith('en') ? 'View' : 'צפו'}</b>`;
-  document.body.append(dot, ring);
-  let mx = -100, my = -100, rx = -100, ry = -100, run = 0, seen = false;
-  const loop = () => {
-    rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;
-    ring.style.setProperty('--cx', `${rx.toFixed(1)}px`); ring.style.setProperty('--cy', `${ry.toFixed(1)}px`);
-    run = (Math.abs(mx - rx) + Math.abs(my - ry) > 0.2) ? requestAnimationFrame(loop) : 0;
-  };
-  document.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    if (!seen) { seen = true; root.classList.add('cur-on'); rx = mx = e.clientX; ry = my = e.clientY; }
-    mx = e.clientX; my = e.clientY;
-    dot.style.setProperty('--cx', `${mx}px`); dot.style.setProperty('--cy', `${my}px`);
-    const t = e.target;
-    const view = t.closest?.('a.tile, a.pc, .ig-card, .rv-track a');
-    const link = !view && t.closest?.('a, button, summary, [role="button"], label');
-    root.classList.toggle('cur-view', !!view); root.classList.toggle('cur-link', !!link);
-    root.classList.remove('cur-out');
-    if (!run) run = requestAnimationFrame(loop);
-  }, { passive: true });
-  document.addEventListener('pointerdown', () => root.classList.add('cur-down'));
-  document.addEventListener('pointerup', () => root.classList.remove('cur-down'));
-  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) root.classList.add('cur-out'); });
-  addEventListener('blur', () => root.classList.add('cur-out'));
 
   // 7) Fill from the entry side
   document.addEventListener('pointerover', (e) => {

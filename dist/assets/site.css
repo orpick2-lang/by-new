@@ -3589,13 +3589,6 @@ body.is-home .pband .pc-media { overflow: clip; }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  /* 2) Homepage bands stack like cards: each stops, the next slides over it */
-  html.stack-on body.is-home main > .pband { position: sticky; top: var(--stick, 0px); z-index: var(--z, 1); }
-  html.stack-on body.is-home main > .pband::after { content: ""; position: absolute; inset: 0; background: #050607; opacity: calc(var(--cover, 0) * .55); pointer-events: none; z-index: 5; border-radius: inherit; }
-  html.stack-on body.is-home main > .pband > .wrap { scale: calc(1 - var(--cover, 0) * .045); transform-origin: 50% 100%; }
-  html.stack-on body.is-home main > :is(.pband + .pband, .home-about) { border-radius: 30px 30px 0 0; box-shadow: 0 -40px 80px -40px #000a; }
-  html.stack-on body.is-home main > .home-about { position: relative; z-index: 9; }
-
   /* 3) Headings rise out of a clean mask line */
   html.mh-on .mh { display: block; overflow: clip; overflow-clip-margin: 0; padding-block: .06em .14em; margin-block: -.06em -.14em; }
   html.mh-on .mh > .mh-in { display: block; translate: 0 108%; rotate: 0 0 1 2deg; transition: translate 1.1s cubic-bezier(.16,1,.3,1), rotate 1.1s cubic-bezier(.16,1,.3,1); }
@@ -3606,21 +3599,6 @@ body.is-home .pband .pc-media { overflow: clip; }
     @keyframes frame-open { from { clip-path: inset(9% 7% 9% 7% round 22px); } to { clip-path: inset(0 round 0); } }
     :is(.pc .pc-media, .tile .photo, .hab-media) { animation: frame-open linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
   }
-
-  /* 6) Custom cursor */
-  html.cur-on, html.cur-on :is(a, button, summary, label, [role="button"]) { cursor: none; }
-  html.cur-on :is(input, textarea, select, iframe) { cursor: auto; }
-  .cur-dot, .cur-ring { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 2147483000; border-radius: 50%; translate: var(--cx, -100px) var(--cy, -100px); }
-  .cur-dot { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; mix-blend-mode: difference; transition: opacity .25s, scale .25s; }
-  .cur-ring { width: 38px; height: 38px; margin: -19px 0 0 -19px; border: 1px solid #ffffffb3; mix-blend-mode: difference; display: grid; place-items: center;
-    transition: width .35s cubic-bezier(.2,.8,.2,1), height .35s cubic-bezier(.2,.8,.2,1), margin .35s cubic-bezier(.2,.8,.2,1), background .3s, border-color .3s, opacity .25s; }
-  .cur-ring b { font: 500 13px/1 inherit; font-family: inherit; color: #fff; letter-spacing: .02em; opacity: 0; transition: opacity .2s; }
-  html.cur-link .cur-ring { width: 58px; height: 58px; margin: -29px 0 0 -29px; border-color: #fff; }
-  html.cur-link .cur-dot { scale: 0; }
-  html.cur-view .cur-ring { width: 88px; height: 88px; margin: -44px 0 0 -44px; background: #D4145A; border-color: #D4145A; mix-blend-mode: normal; box-shadow: 0 14px 40px -12px #D4145A99; }
-  html.cur-view .cur-ring b { opacity: 1; }
-  html.cur-view .cur-dot, html.cur-out .cur-dot, html.cur-out .cur-ring { opacity: 0; }
-  html.cur-down .cur-ring { scale: .86; }
 
   /* 7) Buttons fill from the side the pointer enters */
   @property --fr { syntax: "<length>"; inherits: false; initial-value: 0px; }
