@@ -3574,3 +3574,9 @@ body.is-home .hero .actions .button { translate: var(--mgx, 0) var(--mgy, 0); tr
 /* 7) Client logos: soft edges, pause on hover */
 .clients-band .mq { -webkit-mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 body.is-home .hero { overflow: clip; }
+/* v6 fix: keep drifting photos inside their frames */
+body.is-home .pband .pc-media { overflow: clip; }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  @keyframes img-pan { from { object-position: 50% 30%; } to { object-position: 50% 70%; } }
+  body.is-home .hab-media > img { scale: none; animation-name: img-pan; }
+} }
