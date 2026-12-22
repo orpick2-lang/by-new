@@ -3605,3 +3605,5 @@ body.is-home .pband .pc-media { overflow: clip; }
 
 /* 5) Client logos react to scroll speed (all devices with motion) */
 .clients-band .mq-track { transform: skewX(var(--mqk, 0deg)); }
+/* section bar in categories: stays in place, does not follow the scroll */
+.pl2-bar { position: relative !important; top: auto !important; }

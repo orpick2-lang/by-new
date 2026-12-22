@@ -682,7 +682,7 @@ for (const input of document.querySelectorAll('[data-cv]')) {
   const update = () => {
     raf = 0;
     const top = parseFloat(getComputedStyle(bar).top) || 0;
-    bar.classList.toggle('is-stuck', bar.getBoundingClientRect().top <= top + 0.5 && window.scrollY > 10);
+    bar.classList.remove('is-stuck');
     const line = top + bar.offsetHeight + window.innerHeight * 0.25;
     let active = null;
     targets.forEach((t, i) => { if (t.getBoundingClientRect().top <= line) active = links[links.findIndex((a) => decodeURIComponent(a.hash.slice(1)) === t.id)] || links[i]; });
