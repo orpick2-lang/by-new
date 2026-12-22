@@ -271,8 +271,8 @@ if (topBar) {
     const dy = y - (setTop.lastY ?? y);
     setTop.lastY = y;
     const busy = topBar.matches(':focus-within, :hover') || topBar.querySelector('.dnav-item.is-open, .menu[aria-expanded="true"]') || document.body.classList.contains('menu-open');
-    if (y < 320 || busy || dy < -4) document.documentElement.classList.remove('hdr-away');
-    else if (dy > 6) document.documentElement.classList.add('hdr-away');
+    // header stays visible while scrolling down too (hide-on-scroll turned off by request)
+    document.documentElement.classList.remove('hdr-away');
   };
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(setTop); }, { passive: true });
   window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(setTop); }, { passive: true });
@@ -764,5 +764,42 @@ for (const input of document.querySelectorAll('[data-cv]')) {
         top.style.setProperty('--my', `${ev.clientY - r.top}px`);
       });
     }, { passive: true });
+  }
+})();
+
+// Homepage v6: pointer-driven details (hero light, magnetic CTA, 3D cards) — rAF-throttled, hover devices only
+(() => {
+  if (!document.body.classList.contains('is-home')) return;
+  if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
+  const onMove = (el, fn) => { let raf = 0, ev = null; el.addEventListener('pointermove', (e) => { ev = e; if (!raf) raf = requestAnimationFrame(() => { raf = 0; fn(ev); }); }, { passive: true }); };
+  const hero = document.querySelector('.hero');
+  const cta = hero?.querySelector('.actions .button');
+  if (hero) {
+    onMove(hero, (e) => {
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--hx', `${e.clientX - r.left}px`);
+      hero.style.setProperty('--hy', `${e.clientY - r.top}px`);
+      hero.classList.add('is-lit');
+      if (cta) {
+        const b = cta.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+        const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy);
+        const pull = d < 160 ? (1 - d / 160) : 0;
+        cta.style.setProperty('--mgx', `${(dx * .22 * pull).toFixed(1)}px`);
+        cta.style.setProperty('--mgy', `${(dy * .3 * pull).toFixed(1)}px`);
+      }
+    });
+    hero.addEventListener('pointerleave', () => { hero.classList.remove('is-lit'); cta?.style.setProperty('--mgx', '0px'); cta?.style.setProperty('--mgy', '0px'); });
+  }
+  if (window.matchMedia('(min-width: 701px)').matches) {
+    document.querySelectorAll('.pband .pc').forEach((card) => {
+      onMove(card, (e) => {
+        const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--ry', `${((x - .5) * 7).toFixed(2)}deg`);
+        card.style.setProperty('--rx', `${((.5 - y) * 6).toFixed(2)}deg`);
+        card.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+        card.style.setProperty('--gy', `${(y * 100).toFixed(1)}%`);
+      });
+      card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+    });
   }
 })();
