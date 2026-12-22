@@ -3607,3 +3607,7 @@ body.is-home .pband .pc-media { overflow: clip; }
 .clients-band .mq-track { transform: skewX(var(--mqk, 0deg)); }
 /* section bar in categories: stays in place, does not follow the scroll */
 .pl2-bar { position: relative !important; top: auto !important; }
+
+/* Inner pages with a photo hero: the header floats over the photo before scrolling, like the homepage */
+body.is-inner .top.over-hero ~ main > :is(.cat-hero, .case-hero):first-child { padding-top: calc(var(--hdr-h) + 12px); }
+body.is-inner .top.over-hero ~ main > :is(.cat-hero, .case-hero):first-child::before { content: ""; position: absolute; inset: 0 0 auto; height: 220px; z-index: -1; pointer-events: none; background: linear-gradient(180deg, #0b0c0ea6, #0b0c0e00); }

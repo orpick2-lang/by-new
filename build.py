@@ -375,6 +375,7 @@ def shell(path,title,desc,body,schema=(),lang='he',seo_title='', index=True, soc
         schema.append({'@type':'WebPage','@id':canonical(path)+'#webpage','url':canonical(path),'name':title,'description':desc,'inLanguage':lang,'isPartOf':{'@id':BASE+'/#website'},'about':{'@id':BASE+'/#organization'},'primaryImageOfPage':social_image})
     structured={'@context':'https://schema.org','@graph':[ORGANIZATION,{'@type':'WebSite','@id':BASE+'/#website','name':SITE_TITLE,'alternateName':'B.Y הפקות ותוכן','url':BASE+'/','inLanguage':['he','en'],'publisher':{'@id':BASE+'/#organization'}},*schema]}
     home=path=='/'
+    over_hero=home or bool(re.match(r'\s*<header class="(?:cat-hero|case-hero)"><img ', body))
     pair=ALTERNATES.get(path)
     other_lang='he' if lang=='en' else 'en'
     target=(pair or {}).get(other_lang) or ('/' if lang=='en' else '/en/')
@@ -396,7 +397,7 @@ def shell(path,title,desc,body,schema=(),lang='he',seo_title='', index=True, soc
 <script type="application/ld+json">{json.dumps(structured,ensure_ascii=False).replace('<', chr(92)+'u003c')}</script>
 </head><body class="{'is-home' if home else 'is-inner'}">
 <a class="skip" href="#main">{'דילוג לתוכן' if lang=='he' else 'Skip to content'}</a>
-<header class="top{' over-hero' if home else ''}{' has-dnav' if DESKTOP_NAV else ''}" data-top><div class="wrap nav" dir="{'rtl' if lang=='he' else 'ltr'}">
+<header class="top{' over-hero' if over_hero else ''}{' has-dnav' if DESKTOP_NAV else ''}" data-top><div class="wrap nav" dir="{'rtl' if lang=='he' else 'ltr'}">
 <div class="header-identity"><button type="button" class="menu" data-menu aria-controls="navigation" aria-haspopup="dialog" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><i></i><i></i></span><span class="menu-label">{'תפריט' if lang=='he' else 'MENU'}</span></button></div>
 <a class="brand" href="{'/' if lang=='he' else EN_HOME}" aria-label="{'B.Y Group, עמוד הבית' if lang=='he' else 'B.Y Group, home'}">{brand}</a>
 {desktop_nav(path, lang)}
