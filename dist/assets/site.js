@@ -732,26 +732,6 @@ for (const input of document.querySelectorAll('[data-cv]')) {
 (() => {
   const top = document.querySelector('.top');
   const list = top?.querySelector('.dnav-list');
-  if (list && window.matchMedia('(hover: hover)').matches) {
-    const pill = document.createElement('span');
-    pill.className = 'dnav-pill';
-    pill.setAttribute('aria-hidden', 'true');
-    list.append(pill);
-    const move = (link) => {
-      const a = (link.closest('.dnav-item') || link).getBoundingClientRect(), b = list.getBoundingClientRect();
-      list.style.setProperty('--px', `${a.left - b.left}px`);
-      list.style.setProperty('--pw', `${a.width}px`);
-      list.classList.add('has-pill');
-    };
-    list.querySelectorAll('.dnav-item').forEach((item) => {
-      item.addEventListener('pointerenter', () => move(item));
-    });
-    list.querySelectorAll('.dnav-link').forEach((link) => {
-      link.addEventListener('focus', () => move(link));
-    });
-    list.addEventListener('pointerleave', () => list.classList.remove('has-pill'));
-    list.addEventListener('focusout', (event) => { if (!list.contains(event.relatedTarget)) list.classList.remove('has-pill'); });
-  }
   if (top && window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
     let raf = 0, ev = null;
     top.addEventListener('pointermove', (event) => {
