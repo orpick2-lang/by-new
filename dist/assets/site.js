@@ -266,6 +266,13 @@ if (topBar) {
     const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
     topBar.classList.toggle('is-scrolled', y > 24);
     topBar.style.setProperty('--sp', max > 0 ? Math.min(1, y / max).toFixed(4) : 0);
+    // Smart header: slide away while reading down, return on any scroll up (never near the top,
+    // never while a menu is open, never for keyboard users inside the header)
+    const dy = y - (setTop.lastY ?? y);
+    setTop.lastY = y;
+    const busy = topBar.matches(':focus-within, :hover') || topBar.querySelector('.dnav-item.is-open, .menu[aria-expanded="true"]') || document.body.classList.contains('menu-open');
+    if (y < 320 || busy || dy < -4) document.documentElement.classList.remove('hdr-away');
+    else if (dy > 6) document.documentElement.classList.add('hdr-away');
   };
   window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(setTop); }, { passive: true });
   window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(setTop); }, { passive: true });
@@ -717,5 +724,45 @@ for (const input of document.querySelectorAll('[data-cv]')) {
     window.addEventListener('resize', () => { if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
     window.addEventListener('load', update);
     update();
+  }
+})();
+
+
+// Header v5 details: a pill that glides between desktop menu items, and a cursor spotlight on the island frame
+(() => {
+  const top = document.querySelector('.top');
+  const list = top?.querySelector('.dnav-list');
+  if (list && window.matchMedia('(hover: hover)').matches) {
+    const pill = document.createElement('span');
+    pill.className = 'dnav-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    list.append(pill);
+    const move = (link) => {
+      const a = (link.closest('.dnav-item') || link).getBoundingClientRect(), b = list.getBoundingClientRect();
+      list.style.setProperty('--px', `${a.left - b.left}px`);
+      list.style.setProperty('--pw', `${a.width}px`);
+      list.classList.add('has-pill');
+    };
+    list.querySelectorAll('.dnav-item').forEach((item) => {
+      item.addEventListener('pointerenter', () => move(item));
+    });
+    list.querySelectorAll('.dnav-link').forEach((link) => {
+      link.addEventListener('focus', () => move(link));
+    });
+    list.addEventListener('pointerleave', () => list.classList.remove('has-pill'));
+    list.addEventListener('focusout', (event) => { if (!list.contains(event.relatedTarget)) list.classList.remove('has-pill'); });
+  }
+  if (top && window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    let raf = 0, ev = null;
+    top.addEventListener('pointermove', (event) => {
+      ev = event;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = top.getBoundingClientRect();
+        top.style.setProperty('--mx', `${ev.clientX - r.left}px`);
+        top.style.setProperty('--my', `${ev.clientY - r.top}px`);
+      });
+    }, { passive: true });
   }
 })();
