@@ -803,3 +803,119 @@ for (const input of document.querySelectorAll('[data-cv]')) {
     });
   }
 })();
+
+// Site v7: scroll & hover
+(() => {
+  const motionOK = matchMedia('(prefers-reduced-motion: no-preference)').matches;
+  const desk = matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)').matches && motionOK;
+  const root = document.documentElement;
+
+  // 1) Morph: name the clicked card photo just before the page swaps
+  let lastImg = null;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a.tile, a.pc');
+    lastImg = a ? a.querySelector('img') : null;
+  }, true);
+  window.addEventListener('pageswap', (e) => {
+    if (!e.viewTransition || !lastImg || !motionOK) return;
+    const r = lastImg.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return;
+    document.querySelectorAll('.case-hero .banner, .cat-hero .cat-hero-bg').forEach((h) => { if (h !== lastImg) h.style.viewTransitionName = 'none'; });
+    lastImg.style.viewTransitionName = 'hero-img';
+    e.viewTransition.finished.finally(() => { if (lastImg) lastImg.style.viewTransitionName = ''; });
+  });
+  window.addEventListener('pageshow', () => document.querySelectorAll('img[style*="view-transition-name"]').forEach((i) => { i.style.viewTransitionName = ''; }));
+
+  // 5) Marquee follows scroll speed
+  const track = document.querySelector('.clients-band .mq-track');
+  if (track && motionOK) {
+    let lastY = scrollY, v = 0, raf = 0;
+    const anim = () => track.getAnimations?.()[0];
+    const tick = () => {
+      v *= 0.9;
+      const a = anim(); if (a) a.playbackRate = 1 + Math.min(Math.abs(v) * 0.12, 7);
+      track.style.setProperty('--mqk', `${Math.max(-6, Math.min(6, v * -0.12)).toFixed(2)}deg`);
+      raf = Math.abs(v) > 0.05 ? requestAnimationFrame(tick) : 0;
+      if (!raf) { if (a) a.playbackRate = 1; track.style.setProperty('--mqk', '0deg'); }
+    };
+    addEventListener('scroll', () => { const y = scrollY; v = v * 0.6 + (y - lastY) * 0.4; lastY = y; if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+  }
+
+  if (!desk) return;
+
+  // 2) Stacking homepage bands
+  if (document.body.classList.contains('is-home')) {
+    const bands = [...document.querySelectorAll('main > .pband')];
+    if (bands.length > 1) {
+      root.classList.add('stack-on');
+      const measure = () => bands.forEach((b, i) => { b.style.setProperty('--z', i + 1); b.style.setProperty('--stick', `${Math.min(0, innerHeight - b.offsetHeight)}px`); });
+      const cover = () => bands.forEach((b) => {
+        const next = b.nextElementSibling; if (!next) return;
+        const t = next.getBoundingClientRect().top;
+        const p = Math.max(0, Math.min(1, 1 - t / innerHeight));
+        b.style.setProperty('--cover', p.toFixed(3));
+      });
+      let q = 0; const onScroll = () => { if (!q) q = requestAnimationFrame(() => { q = 0; cover(); }); };
+      measure(); cover();
+      addEventListener('scroll', onScroll, { passive: true });
+      addEventListener('resize', () => { measure(); cover(); });
+      addEventListener('load', () => { measure(); cover(); });
+      new ResizeObserver(measure).observe(document.querySelector('main'));
+    }
+  }
+
+  // 3) Mask-line headings
+  const heads = document.querySelectorAll('main :is(.pband-head h2, .ig3-title h2, .rv2 h2, .home-faq h2, .home-about h2, .sectionhead h2, .cat-band h2, .project-story h2)');
+  if (heads.length && 'IntersectionObserver' in window) {
+    root.classList.add('mh-on');
+    const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-shown'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -12% 0px' });
+    heads.forEach((h) => {
+      if (h.querySelector(':scope > .mh-in')) return;
+      const s = document.createElement('span'); s.className = 'mh-in';
+      while (h.firstChild) s.appendChild(h.firstChild);
+      h.appendChild(s); h.classList.add('mh');
+      const r = h.getBoundingClientRect(); if (r.top < innerHeight * 0.88 && r.bottom > 0) h.classList.add('is-shown');
+      io.observe(h);
+    });
+  }
+
+  // 6) Custom cursor
+  const dot = document.createElement('div'); dot.className = 'cur-dot'; dot.setAttribute('aria-hidden', 'true');
+  const ring = document.createElement('div'); ring.className = 'cur-ring'; ring.setAttribute('aria-hidden', 'true');
+  ring.innerHTML = `<b>${root.lang?.startsWith('en') ? 'View' : 'צפו'}</b>`;
+  document.body.append(dot, ring);
+  let mx = -100, my = -100, rx = -100, ry = -100, run = 0, seen = false;
+  const loop = () => {
+    rx += (mx - rx) * 0.2; ry += (my - ry) * 0.2;
+    ring.style.setProperty('--cx', `${rx.toFixed(1)}px`); ring.style.setProperty('--cy', `${ry.toFixed(1)}px`);
+    run = (Math.abs(mx - rx) + Math.abs(my - ry) > 0.2) ? requestAnimationFrame(loop) : 0;
+  };
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    if (!seen) { seen = true; root.classList.add('cur-on'); rx = mx = e.clientX; ry = my = e.clientY; }
+    mx = e.clientX; my = e.clientY;
+    dot.style.setProperty('--cx', `${mx}px`); dot.style.setProperty('--cy', `${my}px`);
+    const t = e.target;
+    const view = t.closest?.('a.tile, a.pc, .ig-card, .rv-track a');
+    const link = !view && t.closest?.('a, button, summary, [role="button"], label');
+    root.classList.toggle('cur-view', !!view); root.classList.toggle('cur-link', !!link);
+    root.classList.remove('cur-out');
+    if (!run) run = requestAnimationFrame(loop);
+  }, { passive: true });
+  document.addEventListener('pointerdown', () => root.classList.add('cur-down'));
+  document.addEventListener('pointerup', () => root.classList.remove('cur-down'));
+  document.addEventListener('mouseout', (e) => { if (!e.relatedTarget) root.classList.add('cur-out'); });
+  addEventListener('blur', () => root.classList.add('cur-out'));
+
+  // 7) Fill from the entry side
+  document.addEventListener('pointerover', (e) => {
+    const b = e.target.closest?.('.button, .pc-cta, .faq-cta'); if (!b || b.contains(e.relatedTarget)) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--fx', `${e.clientX - r.left}px`); b.style.setProperty('--fy', `${e.clientY - r.top}px`);
+  });
+  document.addEventListener('pointerout', (e) => {
+    const b = e.target.closest?.('.button, .pc-cta, .faq-cta'); if (!b || b.contains(e.relatedTarget)) return;
+    const r = b.getBoundingClientRect();
+    b.style.setProperty('--fx', `${e.clientX - r.left}px`); b.style.setProperty('--fy', `${e.clientY - r.top}px`);
+  });
+})();
